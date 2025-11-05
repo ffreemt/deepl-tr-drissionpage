@@ -3,7 +3,15 @@
     "allow": [
       "Bash(python -c \"import app.main; print(''Import successful'')\")",
       "Bash(git init:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit -m \"feat: initialize deepl translation api with fastapi and drissionpage\n\n- Add FastAPI application with translation, languages, and health endpoints\n- Implement DeepL scraper using DrissionPage with random delays\n- Add comprehensive Pydantic models for request/response validation\n- Configure 30+ language support with DeepL language codes\n- Include error handling, logging, and CORS middleware\n- Add project documentation, testing scripts, and startup utilities\n- Set up proper project structure and gitignore for Python project\")",
+      "Bash(pip install:*)",
+      "Bash(python:*)",
+      "Bash(curl:*)",
+      "mcp__context7__resolve-library-id",
+      "mcp__context7__get-library-docs",
+      "mcp__searxng__searxng_web_search",
+      "mcp__searxng__web_url_read"
     ],
     "deny": [],
     "ask": []

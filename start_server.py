@@ -16,7 +16,7 @@ def check_dependencies():
         import fastapi
         import uvicorn
         import pydantic
-        import drissionpage
+        import DrissionPage
         print("✅ All dependencies are installed")
         return True
     except ImportError as e:
