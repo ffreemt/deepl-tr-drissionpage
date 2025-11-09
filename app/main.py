@@ -1,4 +1,6 @@
 import logging
+import os
+import sys
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from typing import Optional
@@ -13,12 +15,57 @@ from app.utils.languages import (
     get_language_name, validate_language_pair
 )
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
+# Enhanced logging setup with filename and line number information
+def setup_logging():
+    """Setup enhanced logging with environment variable support and filename/line number tracking"""
+    log_level = os.getenv('LOG_LEVEL', 'INFO').upper()
+
+    # Validate log level
+    valid_levels = ['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL']
+    if log_level not in valid_levels:
+        print(f"Invalid LOG_LEVEL: {log_level}. Using INFO level.")
+        log_level = 'INFO'
+
+    # Create custom formatter with filename and line number
+    class CustomFormatter(logging.Formatter):
+        def format(self, record):
+            # Get filename and line number
+            filename = os.path.basename(record.pathname)
+            lineno = record.lineno
+
+            # Create log format with filename and line number
+            if log_level == 'DEBUG':
+                # Debug mode includes full module path and function name
+                format_str = f'%(asctime)s - {filename}:{lineno} - %(funcName)s() - %(levelname)s - %(message)s'
+            else:
+                # Production mode includes just filename and line number
+                format_str = f'%(asctime)s - {filename}:{lineno} - %(levelname)s - %(message)s'
+
+            formatter = logging.Formatter(format_str, datefmt='%Y-%m-%d %H:%M:%S')
+            return formatter.format(record)
+
+    # Configure root logger
+    handler = logging.StreamHandler(sys.stdout)
+    handler.setFormatter(CustomFormatter())
+
+    # Get numeric log level
+    numeric_level = getattr(logging, log_level)
+
+    # Set up logging
+    logging.basicConfig(
+        level=numeric_level,
+        handlers=[handler],
+        force=True  # Override any existing configuration
+    )
+
+    # Log the configuration
+    logger = logging.getLogger(__name__)
+    logger.info(f"Logging initialized with level: {log_level}")
+
+    return logger
+
+# Initialize enhanced logging
+logger = setup_logging()
 
 app = FastAPI(
     title="DeepL Translation API",

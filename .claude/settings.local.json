@@ -1,18 +1,19 @@
 {
   "permissions": {
     "allow": [
-      "Bash(python -c \"import app.main; print(''Import successful'')\")",
-      "Bash(git init:*)",
-      "Bash(git add:*)",
-      "Bash(git commit -m \"feat: initialize deepl translation api with fastapi and drissionpage\n\n- Add FastAPI application with translation, languages, and health endpoints\n- Implement DeepL scraper using DrissionPage with random delays\n- Add comprehensive Pydantic models for request/response validation\n- Configure 30+ language support with DeepL language codes\n- Include error handling, logging, and CORS middleware\n- Add project documentation, testing scripts, and startup utilities\n- Set up proper project structure and gitignore for Python project\")",
-      "Bash(pip install:*)",
+      "Bash(__NEW_LINE__ echo \"5.1 Testing INFO level (default):\")",
+      "Bash(LOG_LEVEL=INVALID python:*)",
+      "Bash(netstat:*)",
+      "Bash(findstr:*)",
+      "Bash(taskkill:*)",
       "Bash(python:*)",
-      "Bash(curl:*)",
       "mcp__context7__resolve-library-id",
       "mcp__context7__get-library-docs",
       "mcp__searxng__searxng_web_search",
-      "mcp__searxng__web_url_read",
-      "Bash(git commit -m \"$(cat <<''EOF''\nfix: resolve ChromiumPage constructor and translation issues\n\n- Fix ChromiumPage constructor to use ChromiumOptions with set_argument(''--headless'')\n- Update wait method from ele_loaded() to ele_displayed() \n- Implement robust translation detection with multiple fallback methods\n- Handle DeepL redirects, cookie dialogs, and UI changes\n- Add comprehensive error handling and debugging logging\n- Update documentation with current limitations and troubleshooting steps\n\n🤔 Issue Analysis:\nThe main problems were:\n1. ChromiumPage constructor API changes in v4.1.1.2\n2. Incorrect wait method name (ele_loaded vs ele_displayed)\n3. DeepL website structure changes and redirect handling\n4. Translation element detection failures due to dynamic UI\n\n🎯 Solution Approach:\n- Systematic debugging to identify root causes\n- Updated constructor to use proper ChromiumOptions pattern\n- Implemented multiple translation detection strategies\n- Added interactive UI handling for modern web apps\n- Enhanced error logging and debugging capabilities\n\n✅ Verification:\n- API endpoints (/health, /languages, /translate) working correctly\n- ChromiumPage constructor issues resolved\n- Wait method errors fixed\n- Enhanced scraper with robust translation detection\n- Comprehensive documentation updates\nEOF\n)\")"
+      "WebSearch",
+      "Bash(where:*)",
+      "Bash(test:*)",
+      "Bash(timeout:*)"
     ],
     "deny": [],
     "ask": []

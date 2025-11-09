@@ -6,12 +6,15 @@ A FastAPI wrapper for DeepL translation using DrissionPage to scrape translation
 
 - 🚀 FastAPI-based REST API
 - 🌐 Real-time translation via DeepL web interface
-- 🎭 Human-like behavior with random delays
+- 🎭 Human-like behavior with random delays (2-8 seconds)
+- 🛡️ **Robust Browser Initialization**: Progressive fallback approach for maximum compatibility
+- 🔧 **Multi-fallback Translation**: Multiple extraction methods handle DeepL website changes
 - 📝 Comprehensive error handling and logging
 - 🌍 Support for 30+ languages
 - 📊 Health check and language endpoints
 - 🔄 Stateless design (no database required)
 - 📚 Auto-generated API documentation
+- 🧪 **Built-in Testing**: Comprehensive test suite included
 
 ## Supported Languages
 
@@ -34,12 +37,29 @@ pip install -r requirements.txt
 ### 2. Run the API
 
 ```bash
+# Primary method (recommended)
 python main.py
+
+# Alternative: With dependency checking and startup validation
+python start_server.py
+
+# Development mode with auto-reload
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
 The API will start on `http://localhost:8000`
 
-### 3. Access Documentation
+### 3. Verify Installation
+
+```bash
+# Quick health check
+curl http://localhost:8000/health
+
+# Run built-in tests
+python test_valid_translation.py
+```
+
+### 4. Access Documentation
 
 - Swagger UI: `http://localhost:8000/docs`
 - ReDoc: `http://localhost:8000/redoc`
@@ -170,14 +190,33 @@ deepl-tr-drissionpage/
 │   │   └── translation.py      # Pydantic models
 │   ├── services/
 │   │   ├── __init__.py
-│   │   └── scraper.py         # DeepL scraper
+│   │   └── scraper.py         # DeepL scraper with multi-fallback logic
 │   └── utils/
 │       ├── __init__.py
 │       └── languages.py        # Language configuration
-├── main.py                     # Entry point
-├── requirements.txt             # Dependencies
-└── README.md                   # This file
+├── main.py                     # Application entry point
+├── start_server.py             # Startup script with dependency checking
+├── test_api.py                # Comprehensive API test suite
+├── test_valid_translation.py  # Quick validation test
+├── TESTING.md                 # Detailed testing documentation
+├── CLAUDE.md                  # AI assistant development guide
+├── requirements.txt           # Python dependencies
+└── README.md                  # This file
 ```
+
+## Key Architecture Highlights
+
+### Robust Browser Initialization
+The scraper uses a **progressive fallback approach** for maximum compatibility:
+1. **Simple**: `ChromiumPage()` - Most reliable across environments
+2. **Basic**: `ChromiumPage(ChromiumOptions())` - With minimal options
+3. **Explicit**: Chrome path detection with temp directories
+
+### Multi-Fallback Translation System
+- **Modern DeepL selectors**: Latest website structure support
+- **Classic selectors**: Legacy compatibility
+- **Page analysis**: Dynamic element detection
+- **Language heuristics**: Character-based validation
 
 ## Configuration
 
@@ -225,18 +264,44 @@ pip install -r requirements.txt
 
 # Run with auto-reload
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
+# Enable debug logging
+LOG_LEVEL=DEBUG python main.py
 ```
 
-### Testing the Scraper
+### Testing
 
-You can test the scraper independently:
+The project includes comprehensive testing capabilities:
+
+```bash
+# Quick validation test
+python test_valid_translation.py
+
+# Full API test suite
+python test_api.py
+
+# Individual component testing
+python -c "
+from app.utils.languages import is_language_supported, validate_language_pair
+print('EN supported:', is_language_supported('EN'))
+print('Valid EN->ES:', validate_language_pair('EN', 'ES'))
+"
+```
+
+### Debugging the Scraper
 
 ```python
 from app.services.scraper import DeepLScraper
+import logging
 
-scraper = DeepLScraper(headless=False)  # Set to True for production
+# Enable debug logging
+logging.basicConfig(level=logging.DEBUG)
+
+# Test with visible browser for debugging
+scraper = DeepLScraper(headless=False)
 result = scraper.translate("Hello", "EN", "ES")
 print(f"Translation: {result}")
+input('Press Enter to continue...')
 scraper.close()
 ```
 
@@ -294,20 +359,78 @@ services:
 
 ## Troubleshooting
 
-### Common Issues
+### Common Issues & Solutions
 
-1. **Translation Fails**: Check your internet connection and DeepL.com availability
-2. **Browser Errors**: Ensure Chromium/Chrome is properly installed
-3. **Timeout Issues**: Try increasing the timeout in the scraper configuration
-4. **Rate Limiting**: Wait longer between requests or check delay settings
+#### 1. **WebSocket Handshake Failures**
+**Symptoms**: `Handshake status 404 Not Found` or browser initialization errors
+**Solution**: The progressive fallback initialization handles this automatically. If issues persist:
+```bash
+# Test DrissionPage installation
+python -c "from DrissionPage import ChromiumPage; print('DrissionPage OK')"
+```
 
-### Logging
+#### 2. **Translation Fails**
+**Symptoms**: Empty translation results or success=false responses
+**Solutions**:
+- Check internet connection and DeepL.com availability
+- Verify language codes are valid (use `/languages` endpoint)
+- Test with visible browser to debug: `DeepLScraper(headless=False)`
 
-Enable debug logging for more detailed information:
+#### 3. **Browser Errors**
+**Symptoms**: Chrome/Chromium not found or permission errors
+**Solutions**:
+- Ensure Chrome/Chromium is installed
+- Try running as administrator (for temp directory access)
+- The system automatically detects Chrome in common locations
 
-```python
+#### 4. **Timeout Issues**
+**Symptoms**: Requests timing out during translation
+**Solutions**:
+- DeepL website may be slow or undergoing maintenance
+- Network connectivity issues
+- Try again after a short delay
+
+#### 5. **Rate Limiting**
+**Symptoms**: Translation quality degrades or fails after multiple requests
+**Solutions**:
+- Built-in random delays (2-8 seconds) help prevent this
+- Wait longer between requests if needed
+- Consider implementing request queuing for high-volume usage
+
+### Debug Mode
+
+Enable comprehensive debugging:
+
+```bash
+# Enable debug logging
+LOG_LEVEL=DEBUG python main.py
+
+# Run scraper with visible browser
+python -c "
+from app.services.scraper import DeepLScraper
 import logging
 logging.basicConfig(level=logging.DEBUG)
+scraper = DeepLScraper(headless=False)
+result = scraper.translate('Hello world', 'EN', 'ES')
+print(f'Result: {result}')
+input('Press Enter to continue...')
+scraper.close()
+"
+```
+
+### Quick Diagnostics
+
+```bash
+# Check API health
+curl http://localhost:8000/health
+
+# Test basic translation
+curl -X POST http://localhost:8000/translate \
+     -H "Content-Type: application/json" \
+     -d '{"text": "Hello", "from_lang": "EN", "to_lang": "ES"}'
+
+# Run validation tests
+python test_valid_translation.py
 ```
 
 ## Contributing
